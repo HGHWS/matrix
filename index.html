@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IHG酒店培训矩阵查询系统</title>
+<style>
+:root {
+  --ihg-blue: #003580;
+  --ihg-gold: #c39d4a;
+  --ihg-light: #f5f7fa;
+  --success: #28a745;
+  --danger: #dc3545;
+  --muted: #adb5bd;
+  --text: #212529;
+  --border: #dee2e6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--ihg-light);
+  color: var(--text);
+  min-height: 100vh;
+}
+header {
+  background: linear-gradient(135deg, var(--ihg-blue) 0%, #001a40 100%);
+  color: white;
+  padding: 24px 20px 20px;
+  text-align: center;
+}
+header .ihg-logo {
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: var(--ihg-gold);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+header .hotel-name {
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+}
+header .last-updated {
+  font-size: 11px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 6px;
+}
+.search-box {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin: -28px 16px 16px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+  position: relative;
+  z-index: 10;
+}
+.search-box label {
+  display: block;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 8px;
+}
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+#searchInput {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 16px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+#searchInput:focus { border-color: var(--ihg-blue); }
+#searchBtn {
+  background: var(--ihg-blue);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#searchBtn:active { background: #001a40; }
+.hint {
+  font-size: 11px;
+  color: #999;
+  margin-top: 8px;
+}
+.result-area {
+  padding: 0 16px 32px;
+}
+#welcomeMsg {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+}
+#welcomeMsg .icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+#welcomeMsg p { font-size: 14px; }
+.employee-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  margin-bottom: 16px;
+}
+.employee-header {
+  background: var(--ihg-blue);
+  color: white;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.employee-name { font-size: 18px; font-weight: 700; }
+.employee-id { font-size: 12px; opacity: 0.75; }
+.completion-badge {
+  background: var(--ihg-gold);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  min-width: 50px;
+  text-align: center;
+}
+.progress-bar-wrap {
+  padding: 12px 16px;
+  background: #f0f4f8;
+}
+.progress-bar-bg {
+  background: #e9ecef;
+  border-radius: 6px;
+  height: 8px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--ihg-blue), var(--success));
+  transition: width 0.6s ease;
+}
+.progress-label {
+  font-size: 11px;
+  color: #666;
+  margin-top: 4px;
+  text-align: right;
+}
+.course-list {
+  padding: 0;
+}
+.course-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.course-item:last-child { border-bottom: none; }
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-dot.done { background: var(--success); }
+.status-dot.pending { background: var(--muted); }
+.course-name {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.course-date {
+  font-size: 11px;
+  color: #888;
+  white-space: nowrap;
+}
+.course-date.done { color: var(--success); }
+#noResult {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+}
+#noResult .icon { font-size: 48px; margin-bottom: 12px; }
+#noResult p { font-size: 14px; }
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+@media (max-width: 480px) {
+  header h1 { font-size: 17px; }
+  .search-row { flex-direction: column; }
+  #searchBtn { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="ihg-logo">IHG · InterContinental Hotels Group</div>
+  <h1>酒店合规培训矩阵</h1>
+  <div class="hotel-name">IHG旗下酒店 · 员工培训状态查询</div>
+  <div class="last-updated">数据更新日期：<span id="updateDate">加载中…</span></div>
+</header>
+
+<div class="search-box">
+  <label for="searchInput">输入员工工号或姓名（中文/拼音均可）</label>
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="例如：frankson 或 金美娜" autocomplete="off">
+    <button id="searchBtn" onclick="doSearch()">查询</button>
+  </div>
+  <div class="hint">支持模糊匹配，输入任意字符即可搜索</div>
+</div>
+
+<div class="result-area" id="resultArea">
+  <div id="welcomeMsg">
+    <div class="icon">🔍</div>
+    <p>请输入员工工号或姓名进行查询</p>
+  </div>
+</div>
+
+<script>
+let trainingData = null;
+let lastUpdated = '';
+
+async function loadData() {
+  try {
+    const resp = await fetch('training-data.json?t=' + Date.now());
+    if (!resp.ok) throw new Error('数据加载失败');
+    trainingData = await resp.json();
+    lastUpdated = trainingData.meta && trainingData.meta.updated ? trainingData.meta.updated : '';
+    document.getElementById('updateDate').textContent = lastUpdated || '—';
+  } catch(e) {
+    document.getElementById('updateDate').textContent = '加载失败';
+    console.error(e);
+  }
+}
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (!q) return;
+  if (!trainingData) { alert('数据加载中，请稍候'); return; }
+
+  const results = trainingData.filter(r => {
+    if (!r) return false;
+    const name = (r.name || '').toLowerCase();
+    const id = (r.id || '').toLowerCase();
+    const pinyin = (r.pinyin || '').toLowerCase();
+    return name.includes(q) || id.includes(q) || pinyin.includes(q) ||
+           r.merlinId && r.merlinId.toLowerCase().includes(q);
+  });
+
+  renderResults(results);
+}
+
+function renderResults(results) {
+  const area = document.getElementById('resultArea');
+  if (results.length === 0) {
+    area.innerHTML = '<div id="noResult"><div class="icon">❓</div><p>未找到匹配员工，请检查工号或姓名</p></div>';
+    return;
+  }
+  area.innerHTML = results.map(emp => {
+    const total = emp.courses ? emp.courses.length : 0;
+    const done = emp.courses ? emp.courses.filter(c => c.done).length : 0;
+    const pct = total > 0 ? Math.round(done / total * 100) : 0;
+    const courses = emp.courses || [];
+    const sorted = [...courses].sort((a,b) => {
+      if (a.done !== b.done) return b.done - a.done;
+      if (a.date && b.date) return b.date.localeCompare(a.date);
+      return 0;
+    });
+    const courseHtml = sorted.map(c => {
+      const cls = c.done ? 'done' : 'pending';
+      const dateCls = c.done ? 'done' : '';
+      const dateStr = c.date || '—';
+      return `<div class="course-item">
+        <div class="status-dot ${cls}"></div>
+        <div class="course-name">${c.name || c.code || ''}</div>
+        <div class="course-date ${dateCls}">${dateStr}</div>
+      </div>`;
+    }).join('');
+    return `<div class="employee-card">
+      <div class="employee-header">
+        <div>
+          <div class="employee-name">${emp.name || '—'}</div>
+          <div class="employee-id">Merlin ID: ${emp.merlinId || emp.id || '—'}</div>
+        </div>
+        <div class="completion-badge">${pct}%</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="progress-label">已完成 ${done}/${total} 项</div>
+      </div>
+      <div class="course-list">${courseHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+// Enter key triggers search
+document.getElementById('searchInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+// Load on startup
+loadData();
+</script>
+</body>
+</html>
